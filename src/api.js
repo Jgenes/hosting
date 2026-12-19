@@ -15,8 +15,8 @@ async function request(path, options = {}) {
   }
   const response = await fetch(`${apiBase}${path}`, {
     credentials: 'include',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(xsrfToken() ? { 'X-XSRF-TOKEN': xsrfToken() } : {}), ...(options.headers || {}) },
     ...options,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(xsrfToken() ? { 'X-XSRF-TOKEN': xsrfToken() } : {}), ...(options.headers || {}) },
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.message || `Request failed (${response.status}).`);
@@ -27,6 +27,7 @@ export const api = {
   searchDomains: (name) => request('/domains/search', { method: 'POST', body: JSON.stringify({ name }) }),
   pricing: () => request('/pricing/domains'),
   register: (order) => request('/orders/domains', { method: 'POST', body: JSON.stringify(order) }),
+  startPayment: (data) => request('/payments/checkout', { method: 'POST', body: JSON.stringify(data) }),
   login: (credentials) => request('/login', { method: 'POST', body: JSON.stringify(credentials) }),
   registerCustomer: (details) => request('/register', { method: 'POST', body: JSON.stringify(details) }),
   forgotPassword: (email) => request('/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
